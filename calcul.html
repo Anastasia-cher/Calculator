@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Калькулятор</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #f7f4f9;
+      font-family: Arial, Helvetica, sans-serif;
+      transition: background-color 0.25s ease;
+    }
+
+    /* Корпус калькулятора по центру */
+    .calc-wrapper {
+      background: #fbf7f2;
+      border: 2px solid #b59e84;
+      border-radius: 28px;
+      padding: 20px 18px 22px 22px;
+      box-shadow:
+        0 14px 30px rgba(74, 41, 22, 0.14),
+        inset 0 2px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    /* Базовые кнопки (цифры и точка) — тёплый контрастный бежевый */
+    .my-btn {
+      margin-right: 5px;
+      margin-top: 5px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid #b59e84;
+      background: #e6d5c1;
+      color: #261a12;
+      font-size: 1.5rem;
+      font-family: Arial, Helvetica, sans-serif;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 2px 0 #b59e84;
+      transition: background-color 0.18s ease, transform 0.08s ease;
+    }
+
+    .my-btn:hover {
+      background: #d7c0a5;
+    }
+
+    .my-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #b59e84;
+    }
+
+    /* Кнопки первостепенных операций (/, x, -, +, =) — насыщенный коричневый */
+    .my-btn.primary {
+      border-color: #4a2916;
+      background: #6f3f22;
+      color: #fff8f0;
+      box-shadow: 0 2px 0 #4a2916;
+    }
+
+    .my-btn.primary:hover {
+      background: #5c331a;
+    }
+
+    /* Второстепенные кнопки (C, +/-, %) — светлый контрастный бежевый */
+    .my-btn.secondary {
+      border-color: #c2b29d;
+      background: #f4ebe0;
+      color: #2b1d14;
+      box-shadow: 0 2px 0 #c2b29d;
+    }
+
+    .my-btn.secondary:hover {
+      background: #e7d8c5;
+    }
+
+    .my-btn.execute {
+      width: 105px;
+      border-radius: 34px;
+    }
+
+    .extra-row {
+      margin-top: 6px;
+    }
+
+    /* Дополнительные кнопки в одну ширину с основным блоком (5 кнопок по 39px + отступы) */
+    .my-btn.extra-btn {
+      width: 39px;
+      height: 36px;
+      font-size: 0.85rem;
+      border-radius: 12px;
+      border-color: #9e8468;
+      background: #cbb396;
+      color: #23170f;
+      box-shadow: 0 2px 0 #9e8468;
+    }
+
+    .my-btn.extra-btn:hover {
+      background: #bca181;
+    }
+
+    .my-btn.wide-extra {
+      width: 61px;
+    }
+
+    .result {
+      box-sizing: border-box;
+      width: 215px;
+      height: 56px;
+      line-height: 52px;
+      margin-bottom: 14px;
+      padding-right: 14px;
+      border-radius: 16px;
+      border: 1.5px solid #b59e84;
+      background: #cfe8f8;
+      text-align: right;
+      color: #111111;
+      font-size: 1.55rem;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow: hidden;
+      box-shadow: inset 0 2px 5px rgba(38, 26, 18, 0.12);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="calc-wrapper">
+    <div id="result" class="result">0</div>
+
+    <div>
+      <div>
+        <button id="btn_op_clear" class="my-btn secondary">C</button>
+        <button id="btn_op_sign" class="my-btn secondary">+/-</button>
+        <button id="btn_op_percent" class="my-btn secondary">%</button>
+        <button id="btn_op_div" class="my-btn primary">/</button>
+      </div>
+
+      <div>
+        <button id="btn_digit_7" class="my-btn">7</button>
+        <button id="btn_digit_8" class="my-btn">8</button>
+        <button id="btn_digit_9" class="my-btn">9</button>
+        <button id="btn_op_mult" class="my-btn primary">x</button>
+      </div>
+
+      <div>
+        <button id="btn_digit_4" class="my-btn">4</button>
+        <button id="btn_digit_5" class="my-btn">5</button>
+        <button id="btn_digit_6" class="my-btn">6</button>
+        <button id="btn_op_minus" class="my-btn primary">-</button>
+      </div>
+
+      <div>
+        <button id="btn_digit_1" class="my-btn">1</button>
+        <button id="btn_digit_2" class="my-btn">2</button>
+        <button id="btn_digit_3" class="my-btn">3</button>
+        <button id="btn_op_plus" class="my-btn primary">+</button>
+      </div>
+
+      <div>
+        <button id="btn_digit_0" class="my-btn">0</button>
+        <button id="btn_digit_dot" class="my-btn">.</button>
+        <button id="btn_op_equal" class="my-btn primary execute">=</button>
+      </div>
+
+      <div class="extra-row">
+        <button id="btn_op_backspace" class="my-btn extra-btn" title="Стереть символ">⌫</button>
+        <button id="btn_digit_000" class="my-btn extra-btn">000</button>
+        <button id="btn_op_sqrt" class="my-btn extra-btn" title="Квадратный корень">√x</button>
+        <button id="btn_op_square" class="my-btn extra-btn" title="Квадрат числа">x²</button>
+        <button id="btn_op_fact" class="my-btn extra-btn" title="Факториал">x!</button>
+      </div>
+
+      <div class="extra-row">
+        <button id="btn_op_m_plus" class="my-btn extra-btn" title="Накапливаемое сложение">M+</button>
+        <button id="btn_op_m_minus" class="my-btn extra-btn" title="Накапливаемое вычитание">M-</button>
+        <button id="btn_theme_bg" class="my-btn extra-btn wide-extra" title="Сменить фон">Фон</button>
+        <button id="btn_theme_screen" class="my-btn extra-btn wide-extra" title="Сменить цвет экрана">Экран</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.onload = function () {
+      let a = "";
+      let b = "";
+      let expressionResult = "";
+      let selectedOperation = null;
+      let accumulator = 0;
+
+      let bgIndex = 0;
+      const bgColors = [
+        "#f7f4f9",
+        "#eef7fb",
+        "#fff9e6",
+        "#fdeef4",
+        "#f1ecfb"
+      ];
+
+      let screenIndex = 0;
+      const screenThemes = [
+        { bg: "#cfe8f8", color: "#111111" },
+        { bg: "#fff0b3", color: "#111111" },
+        { bg: "#fbd0e0", color: "#111111" },
+        { bg: "#dfd0f8", color: "#111111" }
+      ];
+
+      const outputElement = document.getElementById("result");
+      const digitButtons = document.querySelectorAll('[id^="btn_digit_"]');
+
+      function getActiveValue() {
+        if (selectedOperation && b !== "") return b;
+        if (!selectedOperation && a !== "") return a;
+        return outputElement.innerHTML;
+      }
+
+      function setActiveValue(val) {
+        const str = String(val);
+        if (!selectedOperation) {
+          a = str;
+        } else {
+          b = str;
+        }
+        outputElement.innerHTML = str;
+      }
+
+      function onDigitButtonClicked(digit) {
+        if (!selectedOperation) {
+          if (digit === "." && a.includes(".")) return;
+          if (digit === "000" && (a === "" || a === "0")) {
+            a = "0";
+          } else if (a === "0" && digit !== ".") {
+            a = digit;
+          } else {
+            a += digit;
+          }
+          outputElement.innerHTML = a;
+        } else {
+          if (digit === "." && b.includes(".")) return;
+          if (digit === "000" && (b === "" || b === "0")) {
+            b = "0";
+          } else if (b === "0" && digit !== ".") {
+            b = digit;
+          } else {
+            b += digit;
+          }
+          outputElement.innerHTML = b;
+        }
+      }
+
+      digitButtons.forEach((button) => {
+        button.onclick = function () {
+          const digitValue = button.innerHTML.trim();
+          onDigitButtonClicked(digitValue);
+        };
+      });
+
+      document.getElementById("btn_op_mult").onclick = function () {
+        if (a === "") return;
+        selectedOperation = "x";
+      };
+
+      document.getElementById("btn_op_plus").onclick = function () {
+        if (a === "") return;
+        selectedOperation = "+";
+      };
+
+      document.getElementById("btn_op_minus").onclick = function () {
+        if (a === "") return;
+        selectedOperation = "-";
+      };
+
+      document.getElementById("btn_op_div").onclick = function () {
+        if (a === "") return;
+        selectedOperation = "/";
+      };
+
+      document.getElementById("btn_op_sign").onclick = function () {
+        const current = getActiveValue();
+        if (current === "" || current === "0" || current === "Error") return;
+        setActiveValue(-Number(current));
+      };
+
+      document.getElementById("btn_op_percent").onclick = function () {
+        if (!selectedOperation) {
+          if (a === "" || a === "Error") return;
+          setActiveValue(Number(a) / 100);
+        } else {
+          if (b === "") return;
+          const base = Number(a);
+          const pct = Number(b);
+          if (selectedOperation === "+" || selectedOperation === "-") {
+            b = String((base * pct) / 100);
+          } else {
+            b = String(pct / 100);
+          }
+          outputElement.innerHTML = b;
+        }
+      };
+
+      document.getElementById("btn_op_backspace").onclick = function () {
+        if (selectedOperation && b !== "") {
+          b = b.slice(0, -1);
+          outputElement.innerHTML = b === "" ? "0" : b;
+        } else if (!selectedOperation && a !== "") {
+          a = a.slice(0, -1);
+          outputElement.innerHTML = a === "" ? "0" : a;
+        }
+      };
+
+      document.getElementById("btn_theme_bg").onclick = function () {
+        bgIndex = (bgIndex + 1) % bgColors.length;
+        document.body.style.backgroundColor = bgColors[bgIndex];
+      };
+
+      document.getElementById("btn_op_sqrt").onclick = function () {
+        const num = Number(getActiveValue());
+        if (Number.isNaN(num) || num < 0) {
+          outputElement.innerHTML = "Error";
+          a = "";
+          b = "";
+          selectedOperation = null;
+          return;
+        }
+        setActiveValue(Math.sqrt(num));
+      };
+
+      document.getElementById("btn_op_square").onclick = function () {
+        const num = Number(getActiveValue());
+        if (Number.isNaN(num)) return;
+        setActiveValue(num * num);
+      };
+
+      document.getElementById("btn_op_fact").onclick = function () {
+        const num = Number(getActiveValue());
+        if (!Number.isInteger(num) || num < 0 || num > 170) {
+          outputElement.innerHTML = "Error";
+          a = "";
+          b = "";
+          selectedOperation = null;
+          return;
+        }
+        let res = 1;
+        for (let i = 2; i <= num; i++) {
+          res *= i;
+        }
+        setActiveValue(res);
+      };
+
+      document.getElementById("btn_op_m_plus").onclick = function () {
+        const val = Number(getActiveValue());
+        if (Number.isNaN(val)) return;
+        accumulator += val;
+        a = String(accumulator);
+        b = "";
+        selectedOperation = null;
+        outputElement.innerHTML = a;
+      };
+
+      document.getElementById("btn_op_m_minus").onclick = function () {
+        const val = Number(getActiveValue());
+        if (Number.isNaN(val)) return;
+        accumulator -= val;
+        a = String(accumulator);
+        b = "";
+        selectedOperation = null;
+        outputElement.innerHTML = a;
+      };
+
+      document.getElementById("btn_theme_screen").onclick = function () {
+        screenIndex = (screenIndex + 1) % screenThemes.length;
+        outputElement.style.backgroundColor = screenThemes[screenIndex].bg;
+        outputElement.style.color = screenThemes[screenIndex].color;
+      };
+
+      document.getElementById("btn_op_clear").onclick = function () {
+        a = "";
+        b = "";
+        selectedOperation = null;
+        expressionResult = "";
+        accumulator = 0;
+        outputElement.innerHTML = "0";
+      };
+
+      document.getElementById("btn_op_equal").onclick = function () {
+        if (a === "" || b === "" || !selectedOperation) return;
+
+        switch (selectedOperation) {
+          case "x":
+            expressionResult = +a * +b;
+            break;
+          case "+":
+            expressionResult = +a + +b;
+            break;
+          case "-":
+            expressionResult = +a - +b;
+            break;
+          case "/":
+            expressionResult = +b === 0 ? "Error" : +a / +b;
+            break;
+        }
+
+        a = String(expressionResult);
+        b = "";
+        selectedOperation = null;
+        outputElement.innerHTML = a;
+      };
+    };
+  </script>
+</body>
+</html>
